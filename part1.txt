@@ -1,0 +1,33 @@
+Part1: Node Internals
+1) the event loop is a mechanism in nodejs that handles asynchronous operations even though JS
+executes on a single thread. it checks continuously if the call stack is empty or there are callbacks
+to be exectued. if there are callbackes it moves the callbacks from the event loop queue to call stack.
+
+2) Libuv is an open source C library designed for nodejs to handle asynchronous I/O operations.
+it acts as the bridge between javascript and operating system
+it manages the event loop (manages how asynchronous callbackes scheduled and exectued)
+it handles asynchronous O/I operations such as file systems operations and network related tasks.
+cross-platform support
+it offloads the asynchronous operations that can't be handled by os directly to the thread pool.
+
+3) the process works as follows:
+- a request of an asynchronous operation is received
+- some operations (like network operations) use operating system mechanisms
+and other operations (like file system operations) use Libuv's thread pool
+- the main JS thread executes the rest of the code without waiting for the operations to finish.
+- when the operations are finished its callback is scheduled.
+- the event loop executes the callback when the queue is ready and the call stack can accept it. 
+
+4) Call Stack --> is where the JS executes synchronous code and it follows the LIFO principle, it track of functions to be exectued.
+   Event Queue --> it is holding callbacks waiting to execute
+   Event loop --> it manages the execution of callbacks when they are ready in the queue to the call stack if it is ready to receive the callback.
+
+5) the thread pool is a group of worker threads provided by Libuv that allows nodejs to perform some
+operation withing blocking the main JS thread
+and by default the thread pool contains 4 threads but we can increase the size by writing this line at the top of the code file (process.env.UV_THREADPOOL_SIZE=8)
+for example it is used for (file system operation, cryptographic operations,...)
+
+6) blocking operataions prevent main JS thread from continuing until the operations finish ex(readFileSync())
+blocking operations execute entirely on the main JS thread
+non blocking operations allows teh main JS thread to continue executing other code while the operation is handled ex:(readFile())
+it hands the task off to the background (to the OS Kernel or the Libuv thread pool)along with its callback function..
